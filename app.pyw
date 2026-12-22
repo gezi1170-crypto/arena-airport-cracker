@@ -1,4 +1,6 @@
 from itertools import permutations
+import os
+import sys
 import tkinter as tk
 
 
@@ -191,6 +193,15 @@ class AirportCrackerApp:
         self.root.geometry("710x640")
         self.root.minsize(650, 580)
         self.root.configure(bg=BG_ROOT)
+
+        # Load app icon (works both from source and PyInstaller bundle)
+        base_path = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+        icon_path = os.path.join(base_path, "icon.ico")
+        if os.path.exists(icon_path):
+            try:
+                self.root.iconbitmap(icon_path)
+            except tk.TclError:
+                pass
 
         self.letter_to_digit: dict[str, str] = {ch: "" for ch in LETTERS}
         self.selected_letters: list[str] = []
