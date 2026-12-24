@@ -162,7 +162,7 @@ def compute_possible_codes(selected_letters: list[str], letter_to_digit: dict[st
 # 只模拟数字键逐组输入（终端输错自动清空），不读游戏内存、不注入进程。
 # ---------------------------------------------------------------------------
 VK_CODES = {str(i): 0x30 + i for i in range(10)}
-STOP_VK = 0x77  # F8
+STOP_VK = 0xA4  # VK_LMENU 左 Alt
 
 
 class WindowsKeySender:
@@ -248,7 +248,7 @@ class WindowsKeySender:
 
 
 class WindowsHotkeyWatcher:
-    """轮询 GetAsyncKeyState 检测 F8（焦点在游戏里也有效）。"""
+    """轮询 GetAsyncKeyState 检测 左Alt（焦点在游戏里也有效）。"""
 
     def __init__(self, vk=STOP_VK):
         import ctypes
@@ -260,7 +260,7 @@ class WindowsHotkeyWatcher:
         return bool(self._user32.GetAsyncKeyState(self._vk) & 0x8000)
 
     def pressed(self):
-        """F8 刚被按下（上升沿）时返回 True。"""
+        """左Alt 刚被按下（上升沿）时返回 True。"""
         down = self._is_down()
         edge = down and not self._was_down
         self._was_down = down
@@ -337,7 +337,7 @@ class AutoInputEngine:
             raise _AutoStopped
 
     def _wait(self, seconds):
-        """可中断等待：期间轮询停止标志与 F8。"""
+        """可中断等待：期间轮询停止标志与 左Alt。"""
         deadline = time.monotonic() + seconds
         while True:
             self._check_stop()
@@ -1780,7 +1780,7 @@ class AirportCrackerApp:
 
         tk.Label(
             footer,
-            text="右键槽位清除绑定 · 自动输入按 F8 停止",
+            text="右键槽位清除绑定 · 自动输入按 左Alt 停止",
             font=(ui, 8),
             fg=TEXT_DIM,
             bg=BG_ROOT,
@@ -2181,17 +2181,17 @@ class AirportCrackerApp:
         if kind == "countdown":
             self._show_overlay(payload, total)
             self.auto_info_lbl.configure(
-                text=f"倒计时 {payload} · 切回游戏聚焦终端 · F8 停止", fg=GOLD)
+                text=f"倒计时 {payload} · 切回游戏聚焦终端 · 左Alt 停止", fg=GOLD)
             self._set_default_status(
-                f"自动输入倒计时 {payload} · 切回游戏并聚焦密码终端 · F8 停止", GOLD)
+                f"自动输入倒计时 {payload} · 切回游戏并聚焦密码终端 · 左Alt 停止", GOLD)
         elif kind == "progress":
             idx, tot, code = payload
             self._hide_overlay()
             self.candidate_grid.set_active(idx - 1)
             self.auto_info_lbl.configure(
-                text=f"第 {idx} / {tot} 组 · 正在输入 {code} · F8 停止", fg=GOLD)
+                text=f"第 {idx} / {tot} 组 · 正在输入 {code} · 左Alt 停止", fg=GOLD)
             self._set_default_status(
-                f"自动输入中 · 第 {idx} / {tot} 组 · {code} · F8 停止", GOLD)
+                f"自动输入中 · 第 {idx} / {tot} 组 · {code} · 左Alt 停止", GOLD)
         elif kind in ("done", "stopped", "error"):
             self._hide_overlay()
             self.auto_active = False
@@ -2217,7 +2217,7 @@ class AirportCrackerApp:
         self.pace_seg.set_enabled(not self.auto_active)
         if self.auto_active:
             self.auto_btn.set_enabled(True)
-            self.auto_btn.set_text("■ 停止 (F8)")
+            self.auto_btn.set_text("■ 停止 (左Alt)")
             self.auto_btn.set_variant("danger")
             return
         self.auto_btn.set_text("▶ 自动输入")
@@ -2237,7 +2237,7 @@ class AirportCrackerApp:
                                          countdown=self.auto_countdown)
             self.auto_info_lbl.configure(
                 text=f"共 {len(self.current_codes)} 组 · 预计{format_duration(secs)}"
-                     f"（含倒计时）· F8 停止",
+                     f"（含倒计时）· 左Alt 停止",
                 fg=TEXT_SECONDARY)
 
     # -- 倒计时浮层 ---------------------------------------------------------
@@ -2254,7 +2254,7 @@ class AirportCrackerApp:
             self._overlay_num = tk.Label(
                 ov, text="", font=(mono, 44, "bold"), fg=GOLD_BRIGHT, bg=BG_CARD)
             self._overlay_num.pack(pady=(2, 2))
-            tk.Label(ov, text="切回游戏并聚焦密码终端 · 按 F8 随时停止",
+            tk.Label(ov, text="切回游戏并聚焦密码终端 · 按 左Alt 随时停止",
                      font=(ui, 9), fg=TEXT_SECONDARY, bg=BG_CARD).pack()
             TacticalButton(ov, text="取消", command=self._stop_auto_input,
                            font=(ui, 9, "bold"), variant="danger",
