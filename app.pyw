@@ -2418,6 +2418,9 @@ class AirportCrackerApp:
                     GOLD,
                 )
 
+        # 目标字母增减只走 _update_result，必须同步刷新自动输入按钮可用状态
+        self._update_auto_controls()
+
     def _refresh_all(self) -> None:
         bound_count = sum(1 for v in self.letter_to_digit.values() if v)
         self.progress_segments.set_progress(bound_count)
